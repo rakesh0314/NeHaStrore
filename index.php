@@ -1,0 +1,10 @@
+<?php
+require_once __DIR__.'/includes/bootstrap.php';
+$featured = db()->query("SELECT p.*, c.name category_name FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE p.status='active' ORDER BY p.is_featured DESC,p.id DESC LIMIT 8")->fetchAll();
+$categories = db()->query("SELECT * FROM categories WHERE status='active' ORDER BY sort_order,id LIMIT 8")->fetchAll();
+$pageTitle='Home'; require __DIR__.'/includes/header.php';
+?>
+<div class="container py-4 py-lg-5"><section class="hero p-4 p-lg-5"><div class="row align-items-center g-4"><div class="col-lg-7"><div class="eyebrow mb-3">A little lovely, a lot useful</div><h1>Style your day.<br>Love your home.</h1><p class="lead text-secondary mt-3">Discover everyday fashion and clever kitchen essentials, all in one happy place.</p><a href="products.php" class="btn btn-dark btn-lg mt-2 px-4">Explore collection</a></div><div class="col-lg-5"><div class="hero-art" aria-label="Fashion and home shopping">🛍️</div></div></div></section>
+<section class="py-5"><div class="d-flex justify-content-between align-items-end mb-3"><div><div class="eyebrow">Browse by collection</div><h2 class="section-title mb-0">Shop categories</h2></div><a href="products.php">View all →</a></div><div class="row g-3"><?php foreach($categories as $c): ?><div class="col-6 col-lg-3"><a class="category-tile" href="products.php?category=<?= (int)$c['id'] ?>"><span class="fs-2"><?= e($c['icon'] ?: '✦') ?></span><strong class="fs-5 mt-2"><?= e($c['name']) ?></strong><span class="small text-muted">Explore collection →</span></a></div><?php endforeach; ?></div></section>
+<section class="pb-4"><div class="d-flex justify-content-between align-items-end mb-3"><div><div class="eyebrow">Picked for you</div><h2 class="section-title mb-0">Featured products</h2></div><a href="products.php">Shop everything →</a></div><div class="row row-cols-2 row-cols-lg-4 g-3"><?php foreach($featured as $p) require __DIR__.'/includes/product-card.php'; ?></div></section></div>
+<?php require __DIR__.'/includes/footer.php'; ?>
