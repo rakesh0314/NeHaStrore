@@ -1,0 +1,6 @@
+<?php
+require_once __DIR__.'/../includes/bootstrap.php';require_admin();
+function admin_header(string $title): void { ?>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?= e($title) ?> · Admin · <?= e(APP_NAME) ?></title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><link href="<?= APP_URL ?>/assets/css/style.css" rel="stylesheet"></head><body><nav class="navbar bg-white border-bottom"><div class="container"><a class="navbar-brand brand" href="<?= APP_URL ?>/admin/">NeHaStrore <span>Admin</span></a><a href="<?= APP_URL ?>/" class="btn btn-sm btn-outline-dark">View store</a></div></nav><div class="container py-4"><div class="row g-4"><aside class="col-md-3 admin-sidebar"><a href="index.php">Dashboard</a><a href="products.php">Products</a><a href="categories.php">Categories</a><a href="orders.php">Orders</a><a href="<?= APP_URL ?>/logout.php">Logout</a></aside><section class="col-md-9"><h1 class="section-title mb-4"><?= e($title) ?></h1>
+<?php }
+function admin_footer(): void { ?></section></div></div><script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script></body></html><?php }
