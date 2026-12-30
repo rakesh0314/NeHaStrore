@@ -1,0 +1,15 @@
+<?php
+require_once __DIR__.'/includes/bootstrap.php';
+$_SESSION['cart'] ??= [];
+if($_SERVER['REQUEST_METHOD']==='POST'){
+ $id=(int)($_POST['product_id']??0);$action=$_POST['action']??'';
+ if($action==='add'){$s=db()->prepare("SELECT stock FROM products WHERE id=? AND status='active'");$s->execute([$id]);$stock=(int)$s->fetchColumn();$qty=max(1,(int)($_POST['quantity']??1));if($stock>0)$_SESSION['cart'][$id]=min($stock,($_SESSION['cart'][$id]??0)+$qty);}
+ if($action==='update'){foreach(($_POST['qty']??[]) as $pid=>$qty){$pid=(int)$pid;$qty=(int)$qty;if($qty<1)unset($_SESSION['cart'][$pid]);else $_SESSION['cart'][$pid]=min(99,$qty);}}
+ if($action==='remove')unset($_SESSION['cart'][$id]);
+ redirect('cart.php');
+}
+$items=[];$total=0;
+if($_SESSION['cart']){$ids=array_keys($_SESSION['cart']);$in=implode(',',array_fill(0,count($ids),'?'));$s=db()->prepare("SELECT * FROM products WHERE id IN ($in)");$s->execute($ids);foreach($s as $p){$p['quantity']=$_SESSION['cart'][$p['id']];$p['line_total']=$p['price']*$p['quantity'];$total+=$p['line_total'];$items[]=$p;}}
+$pageTitle='Shopping cart';require __DIR__.'/includes/header.php';?>
+<div class="container py-5"><h1 class="section-title mb-4">Your shopping bag</h1><?php if(!$items): ?><div class="text-center py-5"><div class="display-3">🛒</div><h3>Your cart is waiting for something lovely.</h3><a class="btn btn-dark mt-3" href="products.php">Start shopping</a></div><?php else: ?><div class="row g-4"><div class="col-lg-8"><form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="update"><?php foreach($items as $p): ?><div class="d-flex gap-3 border-bottom py-3 align-items-center"><img src="<?= e(product_image($p['image'])) ?>" style="width:90px;height:100px;object-fit:cover;border-radius:10px"><div class="flex-grow-1"><a class="fw-semibold text-dark text-decoration-none" href="product.php?id=<?= (int)$p['id'] ?>"><?= e($p['name']) ?></a><div><?= money($p['price']) ?></div></div><input class="form-control" style="width:85px" type="number" min="0" name="qty[<?= (int)$p['id'] ?>]" value="<?= (int)$p['quantity'] ?>"><strong><?= money($p['line_total']) ?></strong><button class="btn btn-sm btn-link text-danger" form="remove<?= (int)$p['id'] ?>">Remove</button></div><?php endforeach; ?><button class="btn btn-outline-dark mt-3">Update cart</button></form><?php foreach($items as $p): ?><form id="remove<?= (int)$p['id'] ?>" method="post"><?= csrf_field() ?><input type="hidden" name="action" value="remove"><input type="hidden" name="product_id" value="<?= (int)$p['id'] ?>"></form><?php endforeach; ?></div><div class="col-lg-4"><div class="stat"><h4>Order summary</h4><div class="d-flex justify-content-between my-3"><span>Subtotal</span><strong><?= money($total) ?></strong></div><div class="d-flex justify-content-between"><span>Delivery</span><span>Calculated at checkout</span></div><hr><a class="btn btn-accent btn-lg w-100" href="checkout.php">Continue to checkout</a><p class="small text-muted mt-3 mb-0">Payment method: Cash on Delivery</p></div></div></div><?php endif; ?></div>
+<?php require __DIR__.'/includes/footer.php'; ?>
