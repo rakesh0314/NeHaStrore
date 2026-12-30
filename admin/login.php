@@ -1,0 +1,6 @@
+<?php
+require_once __DIR__.'/../includes/bootstrap.php';if(is_admin())redirect('admin/index.php');$error='';
+if($_SERVER['REQUEST_METHOD']==='POST'){$s=db()->prepare("SELECT id,name,email,password,role FROM users WHERE email=? AND role='admin' AND status='active'");$s->execute([strtolower(trim($_POST['email']??''))]);$u=$s->fetch();if($u&&password_verify($_POST['password']??'',$u['password'])){session_regenerate_id(true);unset($u['password']);$_SESSION['user']=$u;redirect('admin/index.php');}$error='Invalid administrator credentials.';}
+$pageTitle='Admin login';require __DIR__.'/../includes/header.php';?>
+<div class="container py-5" style="max-width:480px"><h1 class="section-title">Admin sign in</h1><?php if($error): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?><form method="post" class="stat mt-3"><?= csrf_field() ?><label class="form-label">Email</label><input class="form-control mb-3" type="email" name="email" required><label class="form-label">Password</label><input class="form-control mb-3" type="password" name="password" required><button class="btn btn-dark w-100">Sign in</button></form></div>
+<?php require __DIR__.'/../includes/footer.php'; ?>
